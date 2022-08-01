@@ -1,0 +1,8 @@
+{
+  "name": "stocksnap",
+  "version": "1.0.0",
+  "description": "Polyglot TypeScript + PostgreSQL PL/pgSQL + Prisma + ISO C17 FIFO Lot Costing & EOQ Restock Engine for Micro-Retail Operations",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:native": "make -C native all",
