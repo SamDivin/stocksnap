@@ -1,0 +1,21 @@
+-- StockSnap PostgreSQL 16 Schema (Database-Enforced Non-Negative Inventory + Append-Only Movements)
+
+CREATE TABLE IF NOT EXISTS skus (
+  id TEXT PRIMARY KEY,
+  sku_code TEXT NOT NULL UNIQUE CHECK (char_length(sku_code) BETWEEN 3 AND 32),
+  name TEXT NOT NULL CHECK (char_length(name) BETWEEN 2 AND 120),
+  unit_label TEXT NOT NULL CHECK (char_length(unit_label) BETWEEN 1 AND 24),
+  reorder_threshold BIGINT NOT NULL CHECK (reorder_threshold >= 0 AND reorder_threshold <= 1000000),
+  lead_time_days INTEGER NOT NULL DEFAULT 2 CHECK (lead_time_days BETWEEN 1 AND 90),
+  order_fixed_cost_rwf BIGINT NOT NULL DEFAULT 2500 CHECK (order_fixed_cost_rwf >= 0),
+  holding_cost_bps INTEGER NOT NULL DEFAULT 1800 CHECK (holding_cost_bps BETWEEN 100 AND 10000),
+  default_cost_rwf BIGINT NOT NULL CHECK (default_cost_rwf > 0),
+  selling_price_rwf BIGINT NOT NULL CHECK (selling_price_rwf > 0),
+  supplier_name TEXT NOT NULL CHECK (char_length(supplier_name) BETWEEN 2 AND 80),
+  on_hand_units BIGINT NOT NULL DEFAULT 0 CHECK (on_hand_units >= 0),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS stock_movements (
+  id TEXT PRIMARY KEY,
+  sku_id TEXT NOT NULL REFERENCES skus(id),
