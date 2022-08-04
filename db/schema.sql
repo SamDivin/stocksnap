@@ -40,3 +40,24 @@ CREATE TABLE IF NOT EXISTS idempotency_ledger (
   response_json TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- 1. Atomic Stock Balance Maintenance & Non-Negative Stock Enforcement
+CREATE OR REPLACE FUNCTION apply_stock_movement_to_sku()
+RETURNS TRIGGER AS $$
+DECLARE
+  next_balance BIGINT;
+BEGIN
+  UPDATE skus
+    SET on_hand_units = on_hand_units + NEW.signed_qty,
+        updated_at = NOW()
+    WHERE id = NEW.sku_id
+    RETURNING on_hand_units INTO next_balance;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'ERR_SKU_NOT_FOUND: %', NEW.sku_id USING ERRCODE = 'P0002';
+  END IF;
+
+  RETURN NEW;
+EXCEPTION
+  WHEN check_violation THEN
+    RAISE EXCEPTION 'ERR_NEGATIVE_STOCK_DB_CONSTRAINT: movement of % units would push SKU % below zero.', NEW.signed_qty, NEW.sku_id
