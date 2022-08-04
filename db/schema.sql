@@ -19,3 +19,24 @@ CREATE TABLE IF NOT EXISTS skus (
 CREATE TABLE IF NOT EXISTS stock_movements (
   id TEXT PRIMARY KEY,
   sku_id TEXT NOT NULL REFERENCES skus(id),
+  reason_code TEXT NOT NULL CHECK (reason_code IN ('RESTOCK', 'SALE', 'SPOILAGE', 'DAMAGE', 'AUDIT_REVERSAL')),
+  signed_qty BIGINT NOT NULL CHECK (
+    (reason_code = 'RESTOCK' AND signed_qty > 0) OR
+    (reason_code IN ('SALE', 'SPOILAGE', 'DAMAGE') AND signed_qty < 0) OR
+    (reason_code = 'AUDIT_REVERSAL' AND signed_qty <> 0)
+  ),
+  unit_cost_rwf BIGINT NOT NULL CHECK (unit_cost_rwf >= 0),
+  unit_revenue_rwf BIGINT NOT NULL DEFAULT 0 CHECK (unit_revenue_rwf >= 0),
+  expiry_days_remaining INTEGER NOT NULL DEFAULT 180 CHECK (expiry_days_remaining BETWEEN 0 AND 3650),
+  reverses_movement_id TEXT UNIQUE REFERENCES stock_movements(id),
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS idempotency_ledger (
+  idempotency_key TEXT PRIMARY KEY,
+  request_hash TEXT NOT NULL,
+  status_code INTEGER NOT NULL,
+  response_json TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
