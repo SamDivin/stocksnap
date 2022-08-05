@@ -61,3 +61,25 @@ BEGIN
 EXCEPTION
   WHEN check_violation THEN
     RAISE EXCEPTION 'ERR_NEGATIVE_STOCK_DB_CONSTRAINT: movement of % units would push SKU % below zero.', NEW.signed_qty, NEW.sku_id
+      USING ERRCODE = '23514';
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_apply_stock_movement ON stock_movements;
+CREATE TRIGGER trg_apply_stock_movement
+  AFTER INSERT ON stock_movements
+  FOR EACH ROW EXECUTE FUNCTION apply_stock_movement_to_sku();
+
+-- 2. Append-Only Immutability on stock_movements
+CREATE OR REPLACE FUNCTION forbid_stock_movement_mutation()
+RETURNS TRIGGER AS $$
+BEGIN
+  RAISE EXCEPTION 'ERR_APPEND_ONLY_VIOLATION: stock_movements rows cannot be updated or deleted; record an AUDIT_REVERSAL movement.'
+    USING ERRCODE = 'P0001';
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_immutable_stock_movements ON stock_movements;
+CREATE TRIGGER trg_immutable_stock_movements
+  BEFORE UPDATE OR DELETE ON stock_movements
+  FOR EACH ROW EXECUTE FUNCTION forbid_stock_movement_mutation();
