@@ -11,3 +11,9 @@ TEST_BIN := $(BIN_DIR)/test_fifo_eoq
 all: $(KERNEL_BIN)
 
 $(BIN_DIR):
+	mkdir -p $(BIN_DIR)
+
+$(KERNEL_BIN): fifo_eoq_kernel.c fifo_eoq_kernel.h main.c | $(BIN_DIR)
+	$(CC) $(CFLAGS) fifo_eoq_kernel.c main.c -o $(KERNEL_BIN) $(LDFLAGS)
+
+$(TEST_BIN): fifo_eoq_kernel.c fifo_eoq_kernel.h test_fifo_eoq.c | $(BIN_DIR)
