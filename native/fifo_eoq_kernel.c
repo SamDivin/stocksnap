@@ -36,3 +36,42 @@ int sku_apply_movement(
     }
 
     if (signed_qty > 0) {
+        if (st->lot_count >= MAX_LOTS_PER_SKU) {
+            /* Coalesce into tail lot if ring capacity reached */
+            size_t tail_idx = (st->lot_head + st->lot_count - 1) % MAX_LOTS_PER_SKU;
+            int64_t prev_qty = st->lots[tail_idx].qty_remaining;
+            int64_t prev_val = prev_qty * st->lots[tail_idx].unit_cost_rwf;
+            int64_t new_val = signed_qty * (unit_cost_rwf > 0 ? unit_cost_rwf : st->default_cost_rwf);
+            st->lots[tail_idx].qty_remaining = prev_qty + signed_qty;
+            st->lots[tail_idx].unit_cost_rwf = (prev_val + new_val) / st->lots[tail_idx].qty_remaining;
+        } else {
+            size_t insert_idx = (st->lot_head + st->lot_count) % MAX_LOTS_PER_SKU;
+            st->lots[insert_idx].qty_remaining = signed_qty;
+            st->lots[insert_idx].unit_cost_rwf = unit_cost_rwf > 0 ? unit_cost_rwf : st->default_cost_rwf;
+            st->lots[insert_idx].expiry_days_remaining = expiry_days_remaining;
+            st->lot_count += 1;
+        }
+        st->on_hand_units += signed_qty;
+        return 0;
+    }
+
+    /* Outbound movement (signed_qty < 0): FIFO depletion across oldest lots */
+    int64_t to_deplete = -signed_qty;
+    if (to_deplete > st->on_hand_units) {
+        return -1; /* Negative stock forbidden */
+    }
+
+    int64_t movement_cogs = 0;
+    int64_t remaining_out = to_deplete;
+
+    while (remaining_out > 0 && st->lot_count > 0) {
+        FifoLot *front = &st->lots[st->lot_head];
+        int64_t take = front->qty_remaining <= remaining_out ? front->qty_remaining : remaining_out;
+        movement_cogs += take * front->unit_cost_rwf;
+        front->qty_remaining -= take;
+        remaining_out -= take;
+
+        if (front->qty_remaining == 0) {
+            st->lot_head = (st->lot_head + 1) % MAX_LOTS_PER_SKU;
+            st->lot_count -= 1;
+        }
