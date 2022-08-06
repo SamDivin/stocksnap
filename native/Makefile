@@ -17,3 +17,10 @@ $(KERNEL_BIN): fifo_eoq_kernel.c fifo_eoq_kernel.h main.c | $(BIN_DIR)
 	$(CC) $(CFLAGS) fifo_eoq_kernel.c main.c -o $(KERNEL_BIN) $(LDFLAGS)
 
 $(TEST_BIN): fifo_eoq_kernel.c fifo_eoq_kernel.h test_fifo_eoq.c | $(BIN_DIR)
+	$(CC) $(CFLAGS) fifo_eoq_kernel.c test_fifo_eoq.c -o $(TEST_BIN) $(LDFLAGS)
+
+test: $(KERNEL_BIN) $(TEST_BIN)
+	$(TEST_BIN)
+
+clean:
+	rm -rf $(BIN_DIR)
