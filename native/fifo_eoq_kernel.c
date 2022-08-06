@@ -1,0 +1,77 @@
+#include "fifo_eoq_kernel.h"
+#include <math.h>
+#include <string.h>
+
+void sku_state_init(
+    SkuLedgerState *st,
+    const char *sku_id,
+    int64_t reorder_threshold,
+    int32_t lead_time_days,
+    int64_t order_fixed_cost_rwf,
+    int32_t holding_cost_bps,
+    int64_t default_cost_rwf,
+    int32_t observed_days
+) {
+    memset(st, 0, sizeof(*st));
+    strncpy(st->sku_id, sku_id, SKU_ID_MAX_LEN - 1);
+    st->sku_id[SKU_ID_MAX_LEN - 1] = '\0';
+    st->reorder_threshold = reorder_threshold >= 0 ? reorder_threshold : 0;
+    st->lead_time_days = lead_time_days >= 1 ? lead_time_days : 1;
+    st->order_fixed_cost_rwf = order_fixed_cost_rwf >= 0 ? order_fixed_cost_rwf : 0;
+    st->holding_cost_bps = holding_cost_bps >= 100 ? holding_cost_bps : 1000;
+    st->default_cost_rwf = default_cost_rwf >= 1 ? default_cost_rwf : 1;
+    st->observed_days = observed_days >= 1 ? observed_days : 14;
+}
+
+int sku_apply_movement(
+    SkuLedgerState *st,
+    int64_t signed_qty,
+    int64_t unit_cost_rwf,
+    int64_t unit_revenue_rwf,
+    int32_t expiry_days_remaining,
+    int is_sale
+) {
+    if (signed_qty == 0) {
+        return 0;
+    }
+
+    if (signed_qty > 0) {
+        if (st->lot_count >= MAX_LOTS_PER_SKU) {
+            /* Coalesce into tail lot if ring capacity reached */
+            size_t tail_idx = (st->lot_head + st->lot_count - 1) % MAX_LOTS_PER_SKU;
+            int64_t prev_qty = st->lots[tail_idx].qty_remaining;
+            int64_t prev_val = prev_qty * st->lots[tail_idx].unit_cost_rwf;
+            int64_t new_val = signed_qty * (unit_cost_rwf > 0 ? unit_cost_rwf : st->default_cost_rwf);
+            st->lots[tail_idx].qty_remaining = prev_qty + signed_qty;
+            st->lots[tail_idx].unit_cost_rwf = (prev_val + new_val) / st->lots[tail_idx].qty_remaining;
+        } else {
+            size_t insert_idx = (st->lot_head + st->lot_count) % MAX_LOTS_PER_SKU;
+            st->lots[insert_idx].qty_remaining = signed_qty;
+            st->lots[insert_idx].unit_cost_rwf = unit_cost_rwf > 0 ? unit_cost_rwf : st->default_cost_rwf;
+            st->lots[insert_idx].expiry_days_remaining = expiry_days_remaining;
+            st->lot_count += 1;
+        }
+        st->on_hand_units += signed_qty;
+        return 0;
+    }
+
+    /* Outbound movement (signed_qty < 0): FIFO depletion across oldest lots */
+    int64_t to_deplete = -signed_qty;
+    if (to_deplete > st->on_hand_units) {
+        return -1; /* Negative stock forbidden */
+    }
+
+    int64_t movement_cogs = 0;
+    int64_t remaining_out = to_deplete;
+
+    while (remaining_out > 0 && st->lot_count > 0) {
+        FifoLot *front = &st->lots[st->lot_head];
+        int64_t take = front->qty_remaining <= remaining_out ? front->qty_remaining : remaining_out;
+        movement_cogs += take * front->unit_cost_rwf;
+        front->qty_remaining -= take;
+        remaining_out -= take;
+
+        if (front->qty_remaining == 0) {
+            st->lot_head = (st->lot_head + 1) % MAX_LOTS_PER_SKU;
+            st->lot_count -= 1;
+        }
