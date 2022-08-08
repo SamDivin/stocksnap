@@ -75,3 +75,42 @@ int sku_apply_movement(
             st->lot_head = (st->lot_head + 1) % MAX_LOTS_PER_SKU;
             st->lot_count -= 1;
         }
+    }
+
+    st->on_hand_units -= to_deplete;
+    st->realized_cogs_rwf += movement_cogs;
+
+    if (is_sale) {
+        st->total_sales_units += to_deplete;
+        st->realized_revenue_rwf += to_deplete * (unit_revenue_rwf >= 0 ? unit_revenue_rwf : 0);
+    }
+
+    return 0;
+}
+
+SkuAnalyticsResult sku_compute_analytics(const SkuLedgerState *st) {
+    SkuAnalyticsResult out;
+    memset(&out, 0, sizeof(out));
+
+    out.on_hand_units = st->on_hand_units;
+    out.realized_cogs_rwf = st->realized_cogs_rwf;
+    out.realized_revenue_rwf = st->realized_revenue_rwf;
+    out.gross_profit_rwf = st->realized_revenue_rwf - st->realized_cogs_rwf;
+
+    int64_t fifo_val = 0;
+    int64_t near_exp = 0;
+    for (size_t i = 0; i < st->lot_count; i++) {
+        size_t idx = (st->lot_head + i) % MAX_LOTS_PER_SKU;
+        fifo_val += st->lots[idx].qty_remaining * st->lots[idx].unit_cost_rwf;
+        if (st->lots[idx].expiry_days_remaining <= 14) {
+            near_exp += st->lots[idx].qty_remaining;
+        }
+    }
+    out.fifo_valuation_rwf = fifo_val;
+    out.near_expiry_units = near_exp;
+
+    /* Statistical Reorder Point (ROP) & Economic Order Quantity (EOQ) */
+    double daily_demand = (double)st->total_sales_units / (double)st->observed_days;
+    if (daily_demand < 0.5) {
+        daily_demand = (double)(st->reorder_threshold > 0 ? st->reorder_threshold : 2) / 3.0;
+    }
