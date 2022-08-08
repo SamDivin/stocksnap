@@ -52,3 +52,21 @@ void sku_state_init(
     const char *sku_id,
     int64_t reorder_threshold,
     int32_t lead_time_days,
+    int64_t order_fixed_cost_rwf,
+    int32_t holding_cost_bps,
+    int64_t default_cost_rwf,
+    int32_t observed_days
+);
+
+int sku_apply_movement(
+    SkuLedgerState *st,
+    int64_t signed_qty,
+    int64_t unit_cost_rwf,
+    int64_t unit_revenue_rwf,
+    int32_t expiry_days_remaining,
+    int is_sale
+);
+
+SkuAnalyticsResult sku_compute_analytics(const SkuLedgerState *st);
+
+#endif
