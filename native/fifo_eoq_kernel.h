@@ -16,3 +16,21 @@ typedef struct {
 
 typedef struct {
     char sku_id[SKU_ID_MAX_LEN];
+    int64_t reorder_threshold;
+    int32_t lead_time_days;
+    int64_t order_fixed_cost_rwf;
+    int32_t holding_cost_bps;
+    int64_t default_cost_rwf;
+    int32_t observed_days;
+
+    FifoLot lots[MAX_LOTS_PER_SKU];
+    size_t lot_head;
+    size_t lot_count;
+
+    int64_t on_hand_units;
+    int64_t total_sales_units;
+    int64_t realized_cogs_rwf;
+    int64_t realized_revenue_rwf;
+} SkuLedgerState;
+
+typedef struct {
