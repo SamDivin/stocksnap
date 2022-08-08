@@ -34,3 +34,21 @@ typedef struct {
 } SkuLedgerState;
 
 typedef struct {
+    int64_t on_hand_units;
+    int64_t fifo_valuation_rwf;
+    int64_t realized_cogs_rwf;
+    int64_t realized_revenue_rwf;
+    int64_t gross_profit_rwf;
+    int64_t near_expiry_units;
+    int64_t statistical_rop_units;
+    int64_t eoq_units;
+    int64_t recommended_order_units;
+    int64_t estimated_restock_cost_rwf;
+    const char *status;
+} SkuAnalyticsResult;
+
+void sku_state_init(
+    SkuLedgerState *st,
+    const char *sku_id,
+    int64_t reorder_threshold,
+    int32_t lead_time_days,
