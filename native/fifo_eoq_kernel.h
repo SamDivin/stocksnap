@@ -1,0 +1,36 @@
+#ifndef STOCKSNAP_FIFO_EOQ_KERNEL_H
+#define STOCKSNAP_FIFO_EOQ_KERNEL_H
+
+#include <stdint.h>
+#include <stddef.h>
+
+#define MAX_LOTS_PER_SKU 512
+#define MAX_SKUS 256
+#define SKU_ID_MAX_LEN 64
+
+typedef struct {
+    int64_t qty_remaining;
+    int64_t unit_cost_rwf;
+    int32_t expiry_days_remaining;
+} FifoLot;
+
+typedef struct {
+    char sku_id[SKU_ID_MAX_LEN];
+    int64_t reorder_threshold;
+    int32_t lead_time_days;
+    int64_t order_fixed_cost_rwf;
+    int32_t holding_cost_bps;
+    int64_t default_cost_rwf;
+    int32_t observed_days;
+
+    FifoLot lots[MAX_LOTS_PER_SKU];
+    size_t lot_head;
+    size_t lot_count;
+
+    int64_t on_hand_units;
+    int64_t total_sales_units;
+    int64_t realized_cogs_rwf;
+    int64_t realized_revenue_rwf;
+} SkuLedgerState;
+
+typedef struct {
