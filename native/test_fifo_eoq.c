@@ -23,3 +23,12 @@ int main(void) {
     assert(res.fifo_valuation_rwf == 7200);
     assert(res.near_expiry_units == 0);
     assert(strcmp(res.status, "REORDER_NOW") == 0);
+    assert(res.recommended_order_units > 0);
+
+    /* Attempting to deplete 7 units when only 6 remain MUST fail with -1 and leave balance untouched */
+    assert(sku_apply_movement(&st, -7, 0, 1500, 90, 1) == -1);
+    assert(st.on_hand_units == 6);
+
+    printf("[C17 Kernel Self-Test] All FIFO lot depletion, COGS, EOQ, and negative-stock assertions passed.\n");
+    return 0;
+}
