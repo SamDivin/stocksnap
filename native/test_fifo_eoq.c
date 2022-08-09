@@ -15,3 +15,11 @@ int main(void) {
     assert(sku_apply_movement(&st, -14, 0, 1500, 90, 1) == 0);
 
     SkuAnalyticsResult res = sku_compute_analytics(&st);
+    assert(res.on_hand_units == 6);
+    assert(res.realized_cogs_rwf == 14800);
+    assert(res.realized_revenue_rwf == 21000);
+    assert(res.gross_profit_rwf == 6200);
+    /* Remaining 6 units are from Lot 2 @ 1,200 RWF = 7,200 RWF valuation; Lot 1 (<=14d) was fully depleted! */
+    assert(res.fifo_valuation_rwf == 7200);
+    assert(res.near_expiry_units == 0);
+    assert(strcmp(res.status, "REORDER_NOW") == 0);
