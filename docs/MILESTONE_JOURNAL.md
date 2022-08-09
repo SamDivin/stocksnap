@@ -6,3 +6,4 @@
 | 21 | 2022-08-06 10:58 | Merge feature branch: implement append-only ledger DDL and index constraints |
 | 26 | 2022-08-08 20:07 | Merge feature branch: wire Express route handlers with correlation IDs |
 | 32 | 2022-08-09 10:22 | Merge feature branch: ensure keyboard tab order and ARIA live-region announcements |
+| 41 | 2022-08-09 19:39 | Merge feature branch: implement deterministic core domain calculation pass |
