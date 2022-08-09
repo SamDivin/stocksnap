@@ -109,3 +109,41 @@ int main(void) {
                 }
             }
         }
+    }
+
+    printf("{\"engine\":\"iso-c17-fifo-eoq-v1\",\"items\":[");
+    for (size_t i = 0; i < g_sku_count; i++) {
+        SkuAnalyticsResult r = sku_compute_analytics(&g_skus[i]);
+        if (i > 0) {
+            putchar(',');
+        }
+        printf("{\"skuId\":");
+        print_escaped_json_str(g_skus[i].sku_id);
+        printf(
+            ",\"onHandUnits\":%" PRId64
+            ",\"fifoValuationRwf\":%" PRId64
+            ",\"realizedCogsRwf\":%" PRId64
+            ",\"realizedRevenueRwf\":%" PRId64
+            ",\"grossProfitRwf\":%" PRId64
+            ",\"nearExpiryUnits\":%" PRId64
+            ",\"statisticalRopUnits\":%" PRId64
+            ",\"eoqUnits\":%" PRId64
+            ",\"recommendedOrderUnits\":%" PRId64
+            ",\"estimatedRestockCostRwf\":%" PRId64
+            ",\"status\":\"%s\"}",
+            r.on_hand_units,
+            r.fifo_valuation_rwf,
+            r.realized_cogs_rwf,
+            r.realized_revenue_rwf,
+            r.gross_profit_rwf,
+            r.near_expiry_units,
+            r.statistical_rop_units,
+            r.eoq_units,
+            r.recommended_order_units,
+            r.estimated_restock_cost_rwf,
+            r.status
+        );
+    }
+    printf("]}\n");
+    return 0;
+}
