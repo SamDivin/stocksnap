@@ -71,3 +71,39 @@ export function runNativeC17FifoAnalytics(params: {
         Math.trunc(s.leadTimeDays),
         Math.trunc(s.orderFixedCostRwf),
         Math.trunc(s.holdingCostBps),
+        Math.trunc(s.defaultCostRwf),
+        Math.trunc(s.observedDays),
+      ].join('\t')
+    );
+  }
+  for (const m of params.movements) {
+    lines.push(
+      [
+        'MOV',
+        stripTabsAndNewlines(m.skuId),
+        Math.trunc(m.signedQty),
+        Math.trunc(m.unitCostRwf),
+        Math.trunc(m.unitRevenueRwf),
+        Math.trunc(m.expiryDaysRemaining),
+        m.isSale ? 1 : 0,
+      ].join('\t')
+    );
+  }
+
+  return new Promise((resolve, reject) => {
+    const child = spawn(BIN_PATH, [], {
+      shell: false,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+
+    let stdout = '';
+    let settled = false;
+
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        child.kill('SIGKILL');
+        reject(new Error('ERR_NATIVE_C17_TIMEOUT'));
+      }
+    }, timeoutMs);
+
