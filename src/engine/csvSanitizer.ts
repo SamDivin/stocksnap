@@ -44,3 +44,19 @@ export function buildRestockCsv(
   ].join(',');
 
   const body = rows.map((r) =>
+    [
+      sanitizeCsvCell(r.skuCode),
+      sanitizeCsvCell(r.name),
+      sanitizeCsvCell(r.supplierName),
+      sanitizeCsvCell(r.unitLabel),
+      sanitizeCsvCell(r.onHandUnits),
+      sanitizeCsvCell(r.statisticalRopUnits),
+      sanitizeCsvCell(r.recommendedOrderUnits),
+      sanitizeCsvCell(r.unitCostRwf),
+      sanitizeCsvCell(r.estimatedRestockCostRwf),
+      sanitizeCsvCell(r.status),
+    ].join(',')
+  );
+
+  return [header, ...body].join('\r\n') + '\r\n';
+}
