@@ -1,0 +1,15 @@
+/**
+ * OWASP + RFC-4180 CSV Formula-Injection Sanitizer.
+ * Neutralizes spreadsheet DDE/formula execution vectors (=, +, -, @, \t, \r).
+ */
+export function sanitizeCsvCell(value: string | number): string {
+  if (typeof value === 'number') {
+    return String(value);
+  }
+  let safe = value;
+  if (/^[=+\-@\t\r]/.test(safe)) {
+    safe = `'${safe}`;
+  }
+  if (/[",\r\n]/.test(safe) || safe.startsWith("'")) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
