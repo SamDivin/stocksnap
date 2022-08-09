@@ -29,3 +29,18 @@ export function buildRestockCsv(
     estimatedRestockCostRwf: number;
     status: string;
   }>
+): string {
+  const header = [
+    'SKU_Code',
+    'Item_Name',
+    'Supplier',
+    'Unit',
+    'On_Hand',
+    'Statistical_Reorder_Point',
+    'Recommended_EOQ_Order_Qty',
+    'Unit_Cost_RWF',
+    'Estimated_Spend_RWF',
+    'Urgency_Status',
+  ].join(',');
+
+  const body = rows.map((r) =>
