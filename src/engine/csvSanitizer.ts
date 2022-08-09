@@ -13,3 +13,19 @@ export function sanitizeCsvCell(value: string | number): string {
   if (/[",\r\n]/.test(safe) || safe.startsWith("'")) {
     return `"${safe.replace(/"/g, '""')}"`;
   }
+  return safe;
+}
+
+export function buildRestockCsv(
+  rows: Array<{
+    skuCode: string;
+    name: string;
+    supplierName: string;
+    unitLabel: string;
+    onHandUnits: number;
+    statisticalRopUnits: number;
+    recommendedOrderUnits: number;
+    unitCostRwf: number;
+    estimatedRestockCostRwf: number;
+    status: string;
+  }>
