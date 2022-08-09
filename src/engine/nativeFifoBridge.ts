@@ -34,3 +34,40 @@ export interface NativeSkuAnalytics {
   realizedRevenueRwf: number;
   grossProfitRwf: number;
   nearExpiryUnits: number;
+  statisticalRopUnits: number;
+  eoqUnits: number;
+  recommendedOrderUnits: number;
+  estimatedRestockCostRwf: number;
+  status: 'CRITICAL_STOCKOUT' | 'REORDER_NOW' | 'NEAR_EXPIRY_RISK' | 'HEALTHY';
+}
+
+export function ensureNativeC17KernelCompiled(): void {
+  if (!fs.existsSync(BIN_PATH)) {
+    execFileSync('make', ['-C', path.resolve(REPO_ROOT, 'native'), 'all'], {
+      stdio: 'pipe',
+    });
+  }
+}
+
+function stripTabsAndNewlines(s: string): string {
+  return s.replace(/[\t\r\n]/g, '_').slice(0, 60);
+}
+
+export function runNativeC17FifoAnalytics(params: {
+  skus: NativeSkuInput[];
+  movements: NativeMovementInput[];
+  timeoutMs?: number;
+}): Promise<{ engine: string; items: NativeSkuAnalytics[] }> {
+  ensureNativeC17KernelCompiled();
+  const timeoutMs = params.timeoutMs ?? 2_000;
+
+  const lines: string[] = [];
+  for (const s of params.skus) {
+    lines.push(
+      [
+        'SKU',
+        stripTabsAndNewlines(s.skuId),
+        Math.trunc(s.reorderThreshold),
+        Math.trunc(s.leadTimeDays),
+        Math.trunc(s.orderFixedCostRwf),
+        Math.trunc(s.holdingCostBps),
