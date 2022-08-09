@@ -72,3 +72,40 @@ int main(void) {
                     (int32_t)lead_days,
                     (int64_t)fixed_cost,
                     (int32_t)hold_bps,
+                    (int64_t)def_cost,
+                    (int32_t)obs_days
+                );
+                g_sku_count += 1;
+            }
+        } else if (strncmp(line, "MOV\t", 4) == 0) {
+            char sku_id[SKU_ID_MAX_LEN] = {0};
+            long long signed_qty = 0;
+            long long unit_cost = 0;
+            long long unit_rev = 0;
+            int exp_days = 180;
+            int is_sale = 0;
+
+            int matched = sscanf(
+                line + 4,
+                "%63[^\t]\t%lld\t%lld\t%lld\t%d\t%d",
+                sku_id,
+                &signed_qty,
+                &unit_cost,
+                &unit_rev,
+                &exp_days,
+                &is_sale
+            );
+            if (matched == 6) {
+                SkuLedgerState *st = find_sku(sku_id);
+                if (st != NULL) {
+                    (void)sku_apply_movement(
+                        st,
+                        (int64_t)signed_qty,
+                        (int64_t)unit_cost,
+                        (int64_t)unit_rev,
+                        (int32_t)exp_days,
+                        is_sale
+                    );
+                }
+            }
+        }
