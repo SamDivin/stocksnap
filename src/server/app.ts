@@ -204,3 +204,106 @@ export async function createApp(options: {
       engine: c17Out.engine,
       catalog,
       recentMovements: movRes.rows
+        .slice(-25)
+        .reverse()
+        .map((m) => ({
+          id: m.id,
+          skuId: m.sku_id,
+          reasonCode: m.reason_code,
+          signedQty: Number(m.signed_qty),
+          unitCostRwf: Number(m.unit_cost_rwf),
+          notes: m.notes,
+          createdAt: m.created_at,
+        })),
+    };
+  }
+
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({
+      status: 'ok',
+      service: 'stocksnap',
+      polyglotRuntime: 'typescript+postgresql+iso-c17',
+    });
+  });
+
+  app.get('/api/catalog', async (_req: Request, res: Response) => {
+    const snap = await computeCatalogSnapshot();
+    const totalValuationRwf = snap.catalog.reduce((acc, s) => acc + s.fifoValuationRwf, 0);
+    const totalGrossProfitRwf = snap.catalog.reduce((acc, s) => acc + s.grossProfitRwf, 0);
+    const totalRestockCostRwf = snap.catalog.reduce((acc, s) => acc + s.estimatedRestockCostRwf, 0);
+
+    res.json({
+      engine: snap.engine,
+      summary: {
+        totalValuationRwf,
+        totalGrossProfitRwf,
+        totalRestockCostRwf,
+        skuCount: snap.catalog.length,
+      },
+      catalog: snap.catalog,
+      recentMovements: snap.recentMovements,
+    });
+  });
+
+  app.post('/api/skus', async (req: Request, res: Response) => {
+    const correlationId = (req as Request & { correlationId: string }).correlationId;
+    const parsed = CreateSkuSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: 'VALIDATION_FAILED',
+        issues: parsed.error.issues.map((i) => i.message),
+        correlationId,
+      });
+      return;
+    }
+
+    await withIdempotency(req, res, parsed.data, async () => {
+      const id = `sku_${crypto.randomBytes(5).toString('hex')}`;
+      try {
+        await db.query(
+          `INSERT INTO skus (
+            id, sku_code, name, unit_label, reorder_threshold,
+            lead_time_days, default_cost_rwf, selling_price_rwf, supplier_name
+          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [
+            id,
+            parsed.data.skuCode,
+            parsed.data.name,
+            parsed.data.unitLabel,
+            parsed.data.reorderThreshold,
+            parsed.data.leadTimeDays,
+            parsed.data.defaultCostRwf,
+            parsed.data.sellingPriceRwf,
+            parsed.data.supplierName,
+          ]
+        );
+        return { status: 201, body: { skuId: id, correlationId } };
+      } catch {
+        return { status: 409, body: { error: 'DUPLICATE_SKU_CODE', correlationId } };
+      }
+    });
+  });
+
+  app.post('/api/movements', async (req: Request, res: Response) => {
+    const correlationId = (req as Request & { correlationId: string }).correlationId;
+    const parsed = RecordMovementSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_FAILED', correlationId });
+      return;
+    }
+
+    await withIdempotency(req, res, parsed.data, async () => {
+      const skuCheck = await db.query<{
+        id: string;
+        default_cost_rwf: string;
+        selling_price_rwf: string;
+      }>(`SELECT id, default_cost_rwf::text, selling_price_rwf::text FROM skus WHERE id = $1`, [
+        parsed.data.skuId,
+      ]);
+
+      const sku = skuCheck.rows[0];
+      if (!sku) {
+        return { status: 404, body: { error: 'SKU_NOT_FOUND', correlationId } };
+      }
+
+      const signedQty =
