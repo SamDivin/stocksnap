@@ -101,3 +101,106 @@ export async function createApp(options: {
       `SELECT request_hash, response_json FROM idempotency_ledger WHERE idempotency_key = $1`,
       [key]
     );
+
+    if (existing.rows[0]) {
+      if (existing.rows[0].request_hash !== reqHash) {
+        res.status(422).json({ error: 'IDEMPOTENCY_KEY_PAYLOAD_MISMATCH', correlationId });
+        return;
+      }
+      const cached = JSON.parse(existing.rows[0].response_json) as Record<string, unknown>;
+      res.status(200).json({ ...cached, replayed: true });
+      return;
+    }
+
+    const out = await handler();
+    if (out.status >= 200 && out.status < 300) {
+      await db.query(
+        `INSERT INTO idempotency_ledger (idempotency_key, request_hash, status_code, response_json)
+         VALUES ($1, $2, $3, $4)`,
+        [key, reqHash, out.status, JSON.stringify(out.body)]
+      );
+    }
+    res.status(out.status).json(out.body);
+  }
+
+  async function computeCatalogSnapshot() {
+    const skuRes = await db.query<{
+      id: string;
+      sku_code: string;
+      name: string;
+      unit_label: string;
+      reorder_threshold: string;
+      lead_time_days: number;
+      order_fixed_cost_rwf: string;
+      holding_cost_bps: number;
+      default_cost_rwf: string;
+      selling_price_rwf: string;
+      supplier_name: string;
+      on_hand_units: string;
+    }>(`SELECT * FROM skus ORDER BY sku_code ASC`);
+
+    const movRes = await db.query<{
+      id: string;
+      sku_id: string;
+      reason_code: string;
+      signed_qty: string;
+      unit_cost_rwf: string;
+      unit_revenue_rwf: string;
+      expiry_days_remaining: number;
+      notes: string;
+      created_at: string;
+    }>(`SELECT * FROM stock_movements ORDER BY created_at ASC, id ASC`);
+
+    const c17Out = await runNativeC17FifoAnalytics({
+      skus: skuRes.rows.map((s) => ({
+        skuId: s.id,
+        reorderThreshold: Number(s.reorder_threshold),
+        leadTimeDays: s.lead_time_days,
+        orderFixedCostRwf: Number(s.order_fixed_cost_rwf),
+        holdingCostBps: s.holding_cost_bps,
+        defaultCostRwf: Number(s.default_cost_rwf),
+        observedDays: 14,
+      })),
+      movements: movRes.rows.map((m) => ({
+        skuId: m.sku_id,
+        signedQty: Number(m.signed_qty),
+        unitCostRwf: Number(m.unit_cost_rwf),
+        unitRevenueRwf: Number(m.unit_revenue_rwf),
+        expiryDaysRemaining: m.expiry_days_remaining,
+        isSale: m.reason_code === 'SALE',
+      })),
+    });
+
+    const analyticsBySku = new Map<string, NativeSkuAnalytics>(
+      c17Out.items.map((item) => [item.skuId, item])
+    );
+
+    const catalog = skuRes.rows.map((s) => {
+      const a = analyticsBySku.get(s.id);
+      return {
+        id: s.id,
+        skuCode: s.sku_code,
+        name: s.name,
+        unitLabel: s.unit_label,
+        supplierName: s.supplier_name,
+        reorderThreshold: Number(s.reorder_threshold),
+        leadTimeDays: s.lead_time_days,
+        defaultCostRwf: Number(s.default_cost_rwf),
+        sellingPriceRwf: Number(s.selling_price_rwf),
+        onHandUnits: Number(s.on_hand_units),
+        fifoValuationRwf: a?.fifoValuationRwf ?? 0,
+        realizedCogsRwf: a?.realizedCogsRwf ?? 0,
+        grossProfitRwf: a?.grossProfitRwf ?? 0,
+        nearExpiryUnits: a?.nearExpiryUnits ?? 0,
+        statisticalRopUnits: a?.statisticalRopUnits ?? Number(s.reorder_threshold),
+        eoqUnits: a?.eoqUnits ?? 1,
+        recommendedOrderUnits: a?.recommendedOrderUnits ?? 0,
+        estimatedRestockCostRwf: a?.estimatedRestockCostRwf ?? 0,
+        status: a?.status ?? 'HEALTHY',
+      };
+    });
+
+    return {
+      engine: c17Out.engine,
+      catalog,
+      recentMovements: movRes.rows
