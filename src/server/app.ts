@@ -307,3 +307,106 @@ export async function createApp(options: {
       }
 
       const signedQty =
+        parsed.data.reasonCode === 'RESTOCK' ? parsed.data.quantity : -parsed.data.quantity;
+      const unitCost = parsed.data.unitCostRwf ?? Number(sku.default_cost_rwf);
+      const unitRev = parsed.data.reasonCode === 'SALE' ? Number(sku.selling_price_rwf) : 0;
+      const movId = `mov_${crypto.randomBytes(6).toString('hex')}`;
+
+      try {
+        await db.query(
+          `INSERT INTO stock_movements (
+            id, sku_id, reason_code, signed_qty, unit_cost_rwf,
+            unit_revenue_rwf, expiry_days_remaining, notes
+          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+          [
+            movId,
+            parsed.data.skuId,
+            parsed.data.reasonCode,
+            signedQty,
+            unitCost,
+            unitRev,
+            parsed.data.expiryDaysRemaining,
+            parsed.data.notes,
+          ]
+        );
+
+        const updatedSku = await db.query<{ on_hand_units: string }>(
+          `SELECT on_hand_units::text FROM skus WHERE id = $1`,
+          [parsed.data.skuId]
+        );
+
+        return {
+          status: 201,
+          body: {
+            movementId: movId,
+            skuId: parsed.data.skuId,
+            signedQty,
+            onHandUnits: Number(updatedSku.rows[0]?.on_hand_units ?? 0),
+            correlationId,
+          },
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (msg.includes('ERR_NEGATIVE_STOCK_DB_CONSTRAINT') || msg.includes('23514')) {
+          return {
+            status: 409,
+            body: {
+              error: 'ERR_NEGATIVE_STOCK_FORBIDDEN',
+              message: 'PostgreSQL constraint rejected stock depletion below zero units.',
+              correlationId,
+            },
+          };
+        }
+        return { status: 400, body: { error: 'MOVEMENT_REJECTED', correlationId } };
+      }
+    });
+  });
+
+  app.get('/api/restock-list', async (req: Request, res: Response) => {
+    const snap = await computeCatalogSnapshot();
+    const needed = snap.catalog
+      .filter((c) => c.recommendedOrderUnits > 0)
+      .map((c) => ({
+        skuCode: c.skuCode,
+        name: c.name,
+        supplierName: c.supplierName,
+        unitLabel: c.unitLabel,
+        onHandUnits: c.onHandUnits,
+        statisticalRopUnits: c.statisticalRopUnits,
+        recommendedOrderUnits: c.recommendedOrderUnits,
+        unitCostRwf: c.defaultCostRwf,
+        estimatedRestockCostRwf: c.estimatedRestockCostRwf,
+        status: c.status,
+      }));
+
+    if (req.query.format === 'csv') {
+      const csv = buildRestockCsv(needed);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="stocksnap-daily-restock-list.csv"'
+      );
+      res.send(csv);
+      return;
+    }
+
+    res.json({ items: needed, count: needed.length });
+  });
+
+  const publicDir = path.resolve(__dirname, '../../public');
+  app.use(express.static(publicDir));
+
+  app.use(
+    (err: Error & { status?: number; type?: string }, req: Request, res: Response, _next: NextFunction) => {
+      const correlationId =
+        (req as Request & { correlationId?: string }).correlationId ?? 'corr_unknown';
+      if (err.type === 'entity.too.large' || err.status === 413) {
+        res.status(413).json({ error: 'PAYLOAD_TOO_LARGE', correlationId });
+        return;
+      }
+      res.status(400).json({ error: 'MALFORMED_REQUEST', correlationId });
+    }
+  );
+
+  return { app, db };
+}
