@@ -13,3 +13,19 @@ export async function createStockSnapDb(seed = true): Promise<PGlite> {
   if (seed) {
     await db.query(`
       INSERT INTO skus (
+        id, sku_code, name, unit_label, reorder_threshold,
+        lead_time_days, order_fixed_cost_rwf, holding_cost_bps,
+        default_cost_rwf, selling_price_rwf, supplier_name
+      ) VALUES
+        ('sku_milk_01', 'INY-MILK-500', 'Inyange UHT Milk 500mL', 'pack', 18, 2, 2000, 2200, 620, 800, 'Inyange Nyarutarama Depot'),
+        ('sku_flour_02', 'AZM-FLR-2KG', 'Azam Home Baking Flour 2kg', 'bag', 12, 3, 3000, 1600, 2450, 2900, 'Nyabugogo Grain Wholesalers'),
+        ('sku_oil_03', 'SUN-OIL-5L', 'Refined Cooking Oil 5L Jerrycan', 'jerrycan', 8, 4, 3500, 1500, 9800, 11500, 'Kigali Oils & Soap Co.'),
+        ('sku_soso_04', 'SOS-POR-1KG', 'Sosoma Fortified Flour 1kg', 'pack', 10, 2, 1800, 2000, 1350, 1700, 'Sosoma Industries Ltd')
+    `);
+
+    // Multi-lot FIFO history: triggers automatically maintain skus.on_hand_units
+    const seedMovements: Array<
+      [string, string, string, number, number, number, number, string]
+    > = [
+      // Milk: Lot 1 @ 600 (10d to expiry), Lot 2 @ 640 (45d), sold 22 -> 8 left (<= ROP -> REORDER_NOW)
+      ['mov_01', 'sku_milk_01', 'RESTOCK', 15, 600, 0, 10, 'Batch A'],
