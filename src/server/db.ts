@@ -29,3 +29,18 @@ export async function createStockSnapDb(seed = true): Promise<PGlite> {
     > = [
       // Milk: Lot 1 @ 600 (10d to expiry), Lot 2 @ 640 (45d), sold 22 -> 8 left (<= ROP -> REORDER_NOW)
       ['mov_01', 'sku_milk_01', 'RESTOCK', 15, 600, 0, 10, 'Batch A'],
+      ['mov_02', 'sku_milk_01', 'RESTOCK', 15, 640, 0, 45, 'Batch B'],
+      ['mov_03', 'sku_milk_01', 'SALE', -22, 600, 800, 45, 'Walk-in retail sales'],
+
+      // Flour: Restocked 25 @ 2400, 15 @ 2500, sold 14 -> 26 left (HEALTHY)
+      ['mov_04', 'sku_flour_02', 'RESTOCK', 25, 2400, 0, 180, 'Opening stock'],
+      ['mov_05', 'sku_flour_02', 'RESTOCK', 15, 2500, 0, 200, 'Mid-month restock'],
+      ['mov_06', 'sku_flour_02', 'SALE', -14, 2400, 2900, 180, 'Weekly flour sales'],
+
+      // Cooking oil: Restocked 10 @ 9800, sold 9, 1 damaged -> 0 left (CRITICAL_STOCKOUT)
+      ['mov_07', 'sku_oil_03', 'RESTOCK', 10, 9800, 0, 300, 'Initial batch'],
+      ['mov_08', 'sku_oil_03', 'SALE', -9, 9800, 11500, 300, 'Retail demand'],
+      ['mov_09', 'sku_oil_03', 'DAMAGE', -1, 9800, 0, 300, 'Cracked cap leakage'],
+
+      // Sosoma: Restocked 24 @ 1350 with 9 days until expiry -> NEAR_EXPIRY_RISK
+      ['mov_10', 'sku_soso_04', 'RESTOCK', 24, 1350, 0, 9, 'Short-dated promo batch'],
