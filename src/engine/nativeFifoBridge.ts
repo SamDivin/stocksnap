@@ -107,3 +107,40 @@ export function runNativeC17FifoAnalytics(params: {
       }
     }, timeoutMs);
 
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString('utf8');
+      if (stdout.length > 131_072 && !settled) {
+        settled = true;
+        clearTimeout(timer);
+        child.kill('SIGKILL');
+        reject(new Error('ERR_NATIVE_C17_OVERFLOW'));
+      }
+    });
+
+    child.on('error', (err) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      }
+    });
+
+    child.on('close', (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (code !== 0) {
+        reject(new Error(`ERR_NATIVE_C17_EXIT_${code}`));
+        return;
+      }
+      try {
+        resolve(JSON.parse(stdout) as { engine: string; items: NativeSkuAnalytics[] });
+      } catch {
+        reject(new Error('ERR_NATIVE_C17_JSON_PARSE'));
+      }
+    });
+
+    child.stdin.write(lines.join('\n') + '\n');
+    child.stdin.end();
+  });
+}
