@@ -47,3 +47,53 @@ export const STOCKSNAP_I18N: Record<
     quickMoveHeading: string;
     submitMoveBtn: string;
     addSkuHeading: string;
+    createSkuBtn: string;
+    movementsHeading: string;
+  }
+> = {
+  en: {
+    title: 'StockSnap · Micro-Retail Inventory & ISO C17 FIFO/EOQ Engine',
+    subtitle:
+      'PostgreSQL non-negative stock triggers, compiled C17 FIFO lot costing & 95%-service-level EOQ reorder engine, and 1-click CSV shopping lists.',
+    exportCsvBtn: '⬇ Export Daily Restock List (.CSV)',
+    kpiValuation: 'FIFO Stock Valuation (RWF)',
+    kpiGrossProfit: 'Realized Gross Margin (RWF)',
+    kpiRestockBudget: 'Recommended Restock Spend',
+    catalogHeading: 'SKU Catalog · Live Balances & C17 EOQ Status',
+    quickMoveHeading: 'Rapid Stock-In / Stock-Out Adjustment',
+    submitMoveBtn: 'Commit Stock Movement',
+    addSkuHeading: 'Register New Retail SKU',
+    createSkuBtn: 'Add SKU to Catalog',
+    movementsHeading: 'Immutable Stock Movement Audit Log',
+  },
+  rw: {
+    title: 'StockSnap · Ububiko bw’Idoka na Moteri ya C17 FIFO/EOQ',
+    subtitle:
+      'PostgreSQL ibuza ububiko kujya munsi ya zeru, C17 ibara inyungu ya FIFO n’ingano yo kurangura (EOQ), na raporo ya CSV.',
+    exportCsvBtn: '⬇ Kuramo Urutonde rwo Kurangura (.CSV)',
+    kpiValuation: 'Agaciro k’Ububiko FIFO (RWF)',
+    kpiGrossProfit: 'Inyungu Yabonetse (RWF)',
+    kpiRestockBudget: 'Amafaranga yo Kurangura Akenewe',
+    catalogHeading: 'Ibicuruzwa · Ibisigaye mu Bubiko & Impuruza zo Kurangura',
+    quickMoveHeading: 'Kwinjiza cyangwa Gusohora Ibicuruzwa',
+    submitMoveBtn: 'Emeza Impinduka mu Bubiko',
+    addSkuHeading: 'Ongeramo Igicuruzwa Gishya (SKU)',
+    createSkuBtn: 'Bika Igicuruzwa',
+    movementsHeading: 'Urutonde Ndakuka rw’Ibyinjiye n’Ibyasohotse',
+  },
+  fr: {
+    title: 'StockSnap · Inventaire Micro-Commerce & Noyau C17 FIFO/EOQ',
+    subtitle:
+      'Contraintes PostgreSQL anti-stock négatif, moteur C17 compilé pour coûts FIFO et réapprovisionnement EOQ, et liste CSV en un clic.',
+    exportCsvBtn: '⬇ Exporter Liste de Réapprovisionnement (.CSV)',
+    kpiValuation: 'Valorisation Stock FIFO (RWF)',
+    kpiGrossProfit: 'Marge Brute Réalisée (RWF)',
+    kpiRestockBudget: 'Budget Réapprovisionnement EOQ',
+    catalogHeading: 'Catalogue SKU · Stock Réel & Statut C17 EOQ',
+    quickMoveHeading: 'Ajustement Rapide Entrée / Sortie',
+    submitMoveBtn: 'Valider le Mouvement',
+    addSkuHeading: 'Nouvel Article SKU',
+    createSkuBtn: 'Créer le SKU',
+    movementsHeading: 'Journal Immuable des Mouvements de Stock',
+  },
+};

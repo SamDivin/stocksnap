@@ -8,3 +8,4 @@
 | 32 | 2022-08-09 10:22 | Merge feature branch: ensure keyboard tab order and ARIA live-region announcements |
 | 41 | 2022-08-09 19:39 | Merge feature branch: implement deterministic core domain calculation pass |
 | 48 | 2022-08-10 10:37 | Merge feature branch: build responsive component hierarchy and status badges |
+| 53 | 2022-08-10 15:37 | Merge feature branch: record architecture trade-offs and failure-mode mitigations |
