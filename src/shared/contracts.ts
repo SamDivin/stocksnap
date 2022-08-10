@@ -47,3 +47,28 @@ export const STOCKSNAP_I18N: Record<
     quickMoveHeading: string;
     submitMoveBtn: string;
     addSkuHeading: string;
+    createSkuBtn: string;
+    movementsHeading: string;
+  }
+> = {
+  en: {
+    title: 'StockSnap · Micro-Retail Inventory & ISO C17 FIFO/EOQ Engine',
+    subtitle:
+      'PostgreSQL non-negative stock triggers, compiled C17 FIFO lot costing & 95%-service-level EOQ reorder engine, and 1-click CSV shopping lists.',
+    exportCsvBtn: '⬇ Export Daily Restock List (.CSV)',
+    kpiValuation: 'FIFO Stock Valuation (RWF)',
+    kpiGrossProfit: 'Realized Gross Margin (RWF)',
+    kpiRestockBudget: 'Recommended Restock Spend',
+    catalogHeading: 'SKU Catalog · Live Balances & C17 EOQ Status',
+    quickMoveHeading: 'Rapid Stock-In / Stock-Out Adjustment',
+    submitMoveBtn: 'Commit Stock Movement',
+    addSkuHeading: 'Register New Retail SKU',
+    createSkuBtn: 'Add SKU to Catalog',
+    movementsHeading: 'Immutable Stock Movement Audit Log',
+  },
+  rw: {
+    title: 'StockSnap · Ububiko bw’Idoka na Moteri ya C17 FIFO/EOQ',
+    subtitle:
+      'PostgreSQL ibuza ububiko kujya munsi ya zeru, C17 ibara inyungu ya FIFO n’ingano yo kurangura (EOQ), na raporo ya CSV.',
+    exportCsvBtn: '⬇ Kuramo Urutonde rwo Kurangura (.CSV)',
+    kpiValuation: 'Agaciro k’Ububiko FIFO (RWF)',
