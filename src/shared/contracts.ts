@@ -1,0 +1,24 @@
+import { z } from 'zod';
+
+export const LOCALES = ['en', 'rw', 'fr'] as const;
+export type Locale = (typeof LOCALES)[number];
+
+export const REASON_CODES = [
+  'RESTOCK',
+  'SALE',
+  'SPOILAGE',
+  'DAMAGE',
+] as const;
+
+export const CreateSkuSchema = z
+  .object({
+    skuCode: z.string().trim().min(3).max(32).regex(/^[A-Z0-9_-]+$/),
+    name: z.string().trim().min(2).max(120),
+    unitLabel: z.string().trim().min(1).max(24),
+    reorderThreshold: z.number().int().min(0).max(1_000_000),
+    leadTimeDays: z.number().int().min(1).max(90).default(2),
+    defaultCostRwf: z.number().int().min(1).max(100_000_000),
+    sellingPriceRwf: z.number().int().min(1).max(100_000_000),
+    supplierName: z.string().trim().min(2).max(80),
+  })
+  .strict();
