@@ -22,3 +22,28 @@ export const CreateSkuSchema = z
     supplierName: z.string().trim().min(2).max(80),
   })
   .strict();
+
+export const RecordMovementSchema = z
+  .object({
+    skuId: z.string().trim().min(2).max(64),
+    reasonCode: z.enum(REASON_CODES),
+    quantity: z.number().int().min(1).max(500_000),
+    unitCostRwf: z.number().int().min(0).max(100_000_000).optional(),
+    expiryDaysRemaining: z.number().int().min(0).max(3650).default(120),
+    notes: z.string().trim().max(240).default(''),
+  })
+  .strict();
+
+export const STOCKSNAP_I18N: Record<
+  Locale,
+  {
+    title: string;
+    subtitle: string;
+    exportCsvBtn: string;
+    kpiValuation: string;
+    kpiGrossProfit: string;
+    kpiRestockBudget: string;
+    catalogHeading: string;
+    quickMoveHeading: string;
+    submitMoveBtn: string;
+    addSkuHeading: string;
