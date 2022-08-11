@@ -44,3 +44,19 @@ export async function createStockSnapDb(seed = true): Promise<PGlite> {
 
       // Sosoma: Restocked 24 @ 1350 with 9 days until expiry -> NEAR_EXPIRY_RISK
       ['mov_10', 'sku_soso_04', 'RESTOCK', 24, 1350, 0, 9, 'Short-dated promo batch'],
+      ['mov_11', 'sku_soso_04', 'SALE', -4, 1350, 1700, 9, 'Morning sales'],
+    ];
+
+    for (const m of seedMovements) {
+      await db.query(
+        `INSERT INTO stock_movements (
+          id, sku_id, reason_code, signed_qty, unit_cost_rwf,
+          unit_revenue_rwf, expiry_days_remaining, notes
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        m
+      );
+    }
+  }
+
+  return db;
+}
