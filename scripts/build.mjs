@@ -6,3 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 await esbuild.build({
   entryPoints: [path.resolve(__dirname, '../src/client/main.tsx')],
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  target: ['es2020'],
