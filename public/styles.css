@@ -1,0 +1,20 @@
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #cbd5e1;
+  --ink: #0f172a;
+  --muted: #475569;
+  --emerald: #047857;
+  --danger: #b91c1c;
+  --amber: #b45309;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }
+.ss-shell { max-width: 1100px; margin: 0 auto; padding: 1rem 0.85rem 3rem; }
+.ss-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.ss-pill { background: #d1fae5; color: #065f46; font-size: 0.74rem; font-weight: 800; padding: 0.25rem 0.65rem; border-radius: 999px; }
+.ss-locales { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; }
+.ss-locales button { min-height: 36px; min-width: 40px; border: none; background: transparent; font-weight: 700; cursor: pointer; }
+.ss-locales button.active { background: var(--emerald); color: #fff; }
+.ss-title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin: 0.45rem 0 0.85rem; }
+h1 { font-size: clamp(1.25rem, 3.5vw, 1.7rem); margin: 0 0 0.2rem; overflow-wrap: anywhere; }
