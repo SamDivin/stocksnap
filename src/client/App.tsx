@@ -94,3 +94,99 @@ export function App(): React.ReactElement {
     notes?: string;
   }): Promise<void> {
     setErrorBanner('');
+    const res = await fetch('./api/movements', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': makeIdemKey(),
+      },
+      body: JSON.stringify({
+        skuId: params.skuId,
+        reasonCode: params.reasonCode,
+        quantity: params.quantity,
+        notes: params.notes ?? '',
+      }),
+    });
+    if (!res.ok) {
+      const err = (await res.json()) as { error?: string; message?: string };
+      setErrorBanner(err.message || err.error || 'Movement rejected by PostgreSQL constraint');
+      return;
+    }
+    await refreshCatalog();
+  }
+
+  async function handleQuickMoveSubmit(e: React.FormEvent): Promise<void> {
+    e.preventDefault();
+    await postMovement({
+      skuId: selectedSkuId,
+      reasonCode,
+      quantity: Math.max(1, Number(qty) || 1),
+      notes,
+    });
+  }
+
+  async function handleCreateSku(e: React.FormEvent): Promise<void> {
+    e.preventDefault();
+    setErrorBanner('');
+    const res = await fetch('./api/skus', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': makeIdemKey(),
+      },
+      body: JSON.stringify({
+        skuCode: skuCode.toUpperCase(),
+        name: skuName,
+        unitLabel,
+        reorderThreshold: Number(reorderTh) || 5,
+        defaultCostRwf: Number(costRwf) || 500,
+        sellingPriceRwf: Number(priceRwf) || 700,
+        supplierName: supplier,
+      }),
+    });
+    if (!res.ok) {
+      const err = (await res.json()) as { error?: string };
+      setErrorBanner(err.error ?? 'Failed to add SKU');
+      return;
+    }
+    await refreshCatalog();
+  }
+
+  return (
+    <div className="ss-shell">
+      <header className="ss-header">
+        <div className="ss-topbar">
+          <span className="ss-pill">
+            Month 08 · Aug 2022 · Polyglot TS + PostgreSQL Triggers + ISO C17 Kernel
+          </span>
+          <div className="ss-locales" role="group" aria-label="Language">
+            {LOCALES.map((loc) => (
+              <button
+                key={loc}
+                type="button"
+                className={locale === loc ? 'active' : ''}
+                onClick={() => setLocale(loc)}
+              >
+                {loc.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="ss-title-row">
+          <div>
+            <h1>{t.title}</h1>
+            <p className="ss-sub">{t.subtitle}</p>
+          </div>
+          <a
+            className="ss-btn-export"
+            href="./api/restock-list?format=csv"
+            download="stocksnap-daily-restock-list.csv"
+          >
+            {t.exportCsvBtn}
+          </a>
+        </div>
+      </header>
+
+      {errorBanner && (
+        <div className="ss-alert" role="alert">
+          ⚠️ {errorBanner}
