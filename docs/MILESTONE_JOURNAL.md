@@ -12,3 +12,4 @@
 | 60 | 2022-08-11 19:34 | Merge feature branch: tighten integer overflow and edge-case guards |
 | 69 | 2022-08-13 09:39 | Merge feature branch: add deterministic boundary and invariant unit assertions |
 | 75 | 2022-08-13 11:12 | Merge feature branch: implement append-only ledger DDL and index constraints |
+| 81 | 2022-08-13 15:28 | Merge feature branch: enforce SHA-256 request hash replay & 422 mismatch check |
