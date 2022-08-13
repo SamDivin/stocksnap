@@ -190,3 +190,99 @@ export function App(): React.ReactElement {
       {errorBanner && (
         <div className="ss-alert" role="alert">
           ⚠️ {errorBanner}
+        </div>
+      )}
+
+      <section className="ss-kpis">
+        <div className="ss-kpi">
+          <span>{t.kpiValuation}</span>
+          <strong>{summary.totalValuationRwf.toLocaleString()} RWF</strong>
+        </div>
+        <div className="ss-kpi ok">
+          <span>{t.kpiGrossProfit}</span>
+          <strong>{summary.totalGrossProfitRwf.toLocaleString()} RWF</strong>
+        </div>
+        <div className="ss-kpi warn">
+          <span>{t.kpiRestockBudget}</span>
+          <strong>{summary.totalRestockCostRwf.toLocaleString()} RWF</strong>
+        </div>
+      </section>
+
+      <div className="ss-grid">
+        <section className="ss-card">
+          <h2>{t.catalogHeading}</h2>
+          <div className="ss-sku-list">
+            {catalog.map((s) => (
+              <article key={s.id} className="ss-sku-card">
+                <div className="ss-sku-top">
+                  <div>
+                    <strong>{s.name}</strong> <code>{s.skuCode}</code>
+                  </div>
+                  <span className={`ss-status st-${s.status.toLowerCase()}`}>{s.status}</span>
+                </div>
+                <div className="ss-meta">
+                  On Hand: <strong>{s.onHandUnits}</strong> {s.unitLabel} · Stat ROP:{' '}
+                  <code>{s.statisticalRopUnits}</code> · EOQ: <code>{s.eoqUnits}</code> · FIFO Val:{' '}
+                  <strong>{s.fifoValuationRwf.toLocaleString()} RWF</strong>
+                  {s.nearExpiryUnits > 0 && (
+                    <span className="ss-exp"> · ⚠️ {s.nearExpiryUnits} near expiry (≤14d)</span>
+                  )}
+                </div>
+                <div className="ss-quick-btns">
+                  <button
+                    type="button"
+                    className="ss-btn-sm"
+                    onClick={() =>
+                      void postMovement({
+                        skuId: s.id,
+                        reasonCode: 'SALE',
+                        quantity: 1,
+                        notes: 'Quick -1 sale',
+                      })
+                    }
+                  >
+                    −1 Sale ({s.sellingPriceRwf} RWF)
+                  </button>
+                  <button
+                    type="button"
+                    className="ss-btn-sm"
+                    onClick={() =>
+                      void postMovement({
+                        skuId: s.id,
+                        reasonCode: 'SPOILAGE',
+                        quantity: 1,
+                        notes: 'Quick -1 spoilage',
+                      })
+                    }
+                  >
+                    −1 Spoilage
+                  </button>
+                  <button
+                    type="button"
+                    className="ss-btn-sm pri"
+                    onClick={() =>
+                      void postMovement({
+                        skuId: s.id,
+                        reasonCode: 'RESTOCK',
+                        quantity: s.recommendedOrderUnits > 0 ? s.recommendedOrderUnits : s.eoqUnits,
+                        notes: 'EOQ Restock',
+                      })
+                    }
+                  >
+                    +Restock {s.recommendedOrderUnits > 0 ? s.recommendedOrderUnits : s.eoqUnits}{' '}
+                    (EOQ)
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <div className="ss-side">
+          <section className="ss-card">
+            <h2>{t.quickMoveHeading}</h2>
+            <form onSubmit={(e) => void handleQuickMoveSubmit(e)} className="ss-form">
+              <label>
+                SKU
+                <select value={selectedSkuId} onChange={(e) => setSelectedSkuId(e.target.value)}>
+                  {catalog.map((s) => (
