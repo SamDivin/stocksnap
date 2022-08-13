@@ -58,3 +58,24 @@ h2 { font-size: 1rem; margin: 0 0 0.7rem; }
 .ss-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
 .ss-sku-list { display: flex; flex-direction: column; gap: 0.65rem; }
 .ss-sku-card { border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
+.ss-sku-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; }
+.ss-meta { font-size: 0.8rem; color: var(--muted); margin: 0.3rem 0 0.6rem; overflow-wrap: anywhere; }
+.ss-exp { color: var(--amber); font-weight: 700; }
+
+.ss-status { font-size: 0.72rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 999px; }
+.st-critical_stockout { background: #fee2e2; color: #991b1b; }
+.st-reorder_now, .st-near_expiry_risk { background: #fef3c7; color: #92400e; }
+.st-healthy { background: #dcfce7; color: #166534; }
+
+.ss-quick-btns { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ss-btn-sm { min-height: 36px; padding: 0.3rem 0.65rem; border-radius: 7px; border: 1px solid var(--border); background: #f8fafc; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+.ss-btn-sm.pri { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+
+.ss-form { display: flex; flex-direction: column; gap: 0.55rem; }
+.ss-form label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.78rem; font-weight: 700; }
+input, select { min-height: 40px; padding: 0.4rem 0.6rem; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.9rem; width: 100%; }
+.ss-btn-main { min-height: 40px; background: var(--emerald); color: #fff; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; margin-top: 0.25rem; }
+
+.ss-mov-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.ss-mov-row { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.8rem; }
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
