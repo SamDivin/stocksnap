@@ -38,3 +38,23 @@ h2 { font-size: 1rem; margin: 0 0 0.7rem; }
   background: #fef2f2;
   border: 2px solid var(--danger);
   color: #991b1b;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 0.9rem;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.ss-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 0.9rem; }
+.ss-kpi { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1rem; }
+.ss-kpi span { display: block; font-size: 0.78rem; color: var(--muted); }
+.ss-kpi strong { font-size: 1.25rem; }
+.ss-kpi.ok strong { color: var(--emerald); }
+.ss-kpi.warn strong { color: var(--amber); }
+
+.ss-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 840px) { .ss-grid { grid-template-columns: 1.4fr 1fr; } }
+
+.ss-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+.ss-sku-list { display: flex; flex-direction: column; gap: 0.65rem; }
+.ss-sku-card { border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; }
