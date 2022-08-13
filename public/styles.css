@@ -18,3 +18,23 @@ body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background:
 .ss-locales button.active { background: var(--emerald); color: #fff; }
 .ss-title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin: 0.45rem 0 0.85rem; }
 h1 { font-size: clamp(1.25rem, 3.5vw, 1.7rem); margin: 0 0 0.2rem; overflow-wrap: anywhere; }
+h2 { font-size: 1rem; margin: 0 0 0.7rem; }
+.ss-sub { margin: 0; color: var(--muted); font-size: 0.88rem; max-width: 720px; }
+
+.ss-btn-export {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0.5rem 0.95rem;
+  background: var(--emerald);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.85rem;
+  border-radius: 8px;
+}
+
+.ss-alert {
+  background: #fef2f2;
+  border: 2px solid var(--danger);
+  color: #991b1b;
