@@ -286,3 +286,100 @@ export function App(): React.ReactElement {
                 SKU
                 <select value={selectedSkuId} onChange={(e) => setSelectedSkuId(e.target.value)}>
                   {catalog.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.skuCode} · {s.name} ({s.onHandUnits})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Reason Code
+                <select
+                  value={reasonCode}
+                  onChange={(e) => setReasonCode(e.target.value as (typeof REASON_CODES)[number])}
+                >
+                  {REASON_CODES.map((rc) => (
+                    <option key={rc} value={rc}>
+                      {rc}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Quantity
+                <input type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} />
+              </label>
+              <label>
+                Notes
+                <input value={notes} onChange={(e) => setNotes(e.target.value)} />
+              </label>
+              <button type="submit" className="ss-btn-main">
+                {t.submitMoveBtn}
+              </button>
+            </form>
+          </section>
+
+          <section className="ss-card">
+            <h2>{t.addSkuHeading}</h2>
+            <form onSubmit={(e) => void handleCreateSku(e)} className="ss-form">
+              <label>
+                SKU Code
+                <input value={skuCode} onChange={(e) => setSkuCode(e.target.value)} required />
+              </label>
+              <label>
+                Item Name
+                <input value={skuName} onChange={(e) => setSkuName(e.target.value)} required />
+              </label>
+              <label>
+                Unit
+                <input value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} required />
+              </label>
+              <label>
+                Min Reorder Threshold
+                <input
+                  type="number"
+                  value={reorderTh}
+                  onChange={(e) => setReorderTh(e.target.value)}
+                />
+              </label>
+              <label>
+                Wholesale Cost (RWF)
+                <input type="number" value={costRwf} onChange={(e) => setCostRwf(e.target.value)} />
+              </label>
+              <label>
+                Retail Price (RWF)
+                <input
+                  type="number"
+                  value={priceRwf}
+                  onChange={(e) => setPriceRwf(e.target.value)}
+                />
+              </label>
+              <label>
+                Supplier
+                <input value={supplier} onChange={(e) => setSupplier(e.target.value)} />
+              </label>
+              <button type="submit" className="ss-btn-main">
+                {t.createSkuBtn}
+              </button>
+            </form>
+          </section>
+        </div>
+      </div>
+
+      <section className="ss-card">
+        <h2>{t.movementsHeading}</h2>
+        <div className="ss-mov-list">
+          {movements.slice(0, 10).map((m) => (
+            <div key={m.id} className="ss-mov-row">
+              <span>
+                <code>{m.reasonCode}</code> · <strong>{m.signedQty > 0 ? `+${m.signedQty}` : m.signedQty}</strong>{' '}
+                ({m.skuId}) — {m.notes}
+              </span>
+              <code>{m.id}</code>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
