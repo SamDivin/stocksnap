@@ -67,3 +67,27 @@ describe('StockSnap Adversarial Security, C17 Analytics & CSV Injection Suite', 
         reasonCode: 'RESTOCK',
         quantity: 12,
         unitCostRwf: 9900,
+      });
+    expect(r2.status).toBe(200);
+    expect(r2.body.replayed).toBe(true);
+
+    const mismatch = await request(app)
+      .post('/api/movements')
+      .set('Idempotency-Key', key)
+      .send({
+        skuId: 'sku_oil_03',
+        reasonCode: 'RESTOCK',
+        quantity: 99,
+        unitCostRwf: 9900,
+      });
+    expect(mismatch.status).toBe(422);
+
+    // Prototype pollution blocked with 400
+    const polluted = await request(app)
+      .post('/api/movements')
+      .set('Content-Type', 'application/json')
+      .set('Idempotency-Key', 'ss-proto-pollute-0003')
+      .send('{"skuId":"sku_oil_03","reasonCode":"SALE","quantity":1,"__proto__":{"x":1}}');
+    expect(polluted.status).toBe(400);
+  });
+});
