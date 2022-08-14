@@ -44,3 +44,26 @@ describe('StockSnap Adversarial Security, C17 Analytics & CSV Injection Suite', 
       });
     expect(negAttempt.status).toBe(409);
     expect(negAttempt.body.error).toBe('ERR_NEGATIVE_STOCK_FORBIDDEN');
+
+    // Valid restock + idempotent replay + 422 payload mismatch
+    const key = 'ss-restock-idem-0002';
+    const r1 = await request(app)
+      .post('/api/movements')
+      .set('Idempotency-Key', key)
+      .send({
+        skuId: 'sku_oil_03',
+        reasonCode: 'RESTOCK',
+        quantity: 12,
+        unitCostRwf: 9900,
+      });
+    expect(r1.status).toBe(201);
+    expect(r1.body.onHandUnits).toBe(12);
+
+    const r2 = await request(app)
+      .post('/api/movements')
+      .set('Idempotency-Key', key)
+      .send({
+        skuId: 'sku_oil_03',
+        reasonCode: 'RESTOCK',
+        quantity: 12,
+        unitCostRwf: 9900,
