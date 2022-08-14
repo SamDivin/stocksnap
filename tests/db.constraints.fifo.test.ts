@@ -37,3 +37,16 @@ describe('StockSnap PostgreSQL Non-Negative Inventory & Append-Only Trigger Proo
     );
     expect(Number(balRes.rows[0]?.on_hand_units)).toBe(4);
   });
+
+  it('forbids UPDATE and DELETE on stock_movements via PostgreSQL trigger', async () => {
+    const db = await createStockSnapDb(true);
+
+    await expect(
+      db.query(`UPDATE stock_movements SET signed_qty = 999 WHERE id = 'mov_01'`)
+    ).rejects.toThrow(/ERR_APPEND_ONLY_VIOLATION/);
+
+    await expect(
+      db.query(`DELETE FROM stock_movements WHERE id = 'mov_01'`)
+    ).rejects.toThrow(/ERR_APPEND_ONLY_VIOLATION/);
+  });
+});
