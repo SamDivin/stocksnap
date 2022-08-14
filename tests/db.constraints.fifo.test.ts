@@ -24,3 +24,16 @@ describe('StockSnap PostgreSQL Non-Negative Inventory & Append-Only Trigger Proo
       VALUES ('m2', 'sku_sugar', 'SALE', -6, 1400, 1700)
     `);
 
+    // Attempt to record spoilage of 5 units (4 - 5 = -1 < 0) -> MUST throw DB constraint error & keep balance at 4!
+    await expect(
+      db.query(`
+        INSERT INTO stock_movements (id, sku_id, reason_code, signed_qty, unit_cost_rwf)
+        VALUES ('m3_illegal', 'sku_sugar', 'SPOILAGE', -5, 1400)
+      `)
+    ).rejects.toThrow(/ERR_NEGATIVE_STOCK_DB_CONSTRAINT/);
+
+    const balRes = await db.query<{ on_hand_units: string }>(
+      `SELECT on_hand_units::text FROM skus WHERE id = 'sku_sugar'`
+    );
+    expect(Number(balRes.rows[0]?.on_hand_units)).toBe(4);
+  });
