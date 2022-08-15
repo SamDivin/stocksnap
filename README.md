@@ -12,3 +12,10 @@ Neighborhood shopkeepers lose daily revenue and customer trust when fast-moving 
 ## 2. Quick Start & Polyglot Verification
 
 ```bash
+npm install
+npm run build     # Compiles ISO C17 kernel (make -C native all) + bundles React UI
+npm run typecheck
+npm test          # Runs C17 native self-test binary + Vitest PostgreSQL & CSV security suites
+npm start         # Listens on http://0.0.0.0:4008
+```
+
