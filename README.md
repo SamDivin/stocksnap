@@ -19,3 +19,11 @@ npm test          # Runs C17 native self-test binary + Vitest PostgreSQL & CSV s
 npm start         # Listens on http://0.0.0.0:4008
 ```
 
+### Run C17 & Security Proofs Directly
+```bash
+make -C native test
+npx vitest run tests/db.constraints.fifo.test.ts tests/security.adversarial.test.ts
+```
+
+## 3. Known Trade-Offs
+- **Single-Location vs Multi-Branch Warehouse Transfers**: Month 08 models a single retail shop with FIFO batch tracking; inter-warehouse stock reservation arrives in Year 2023 (`CartBridge`).
