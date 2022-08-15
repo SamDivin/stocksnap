@@ -15,3 +15,4 @@
 | 81 | 2022-08-13 15:28 | Merge feature branch: enforce SHA-256 request hash replay & 422 mismatch check |
 | 89 | 2022-08-13 21:28 | Merge feature branch: record architecture trade-offs and failure-mode mitigations |
 | 95 | 2022-08-14 10:29 | Merge feature branch: implement deterministic core domain calculation pass |
+| 104 | 2022-08-15 13:43 | Merge feature branch: ensure keyboard tab order and ARIA live-region announcements |
