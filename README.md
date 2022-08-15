@@ -5,3 +5,10 @@
 > **Core Invariants**: Database-Enforced Non-Negative Stock (`CHECK (on_hand_units >= 0)`) · Native C17 `int64_t` FIFO Lot Depletion & 95%-Service-Level `EOQ` Optimizer · CSV Formula-Injection-Safe Shopping List Export
 
 ## 1. Societal Problem Solved
+Neighborhood shopkeepers lose daily revenue and customer trust when fast-moving staples run out unexpectedly or when short-dated lots expire behind newer stock.
+
+**StockSnap** enforces non-negative inventory directly inside PostgreSQL triggers, executes an **ISO C17 native FIFO lot valuation & Economic Order Quantity (`EOQ`) engine**, and exports daily supplier shopping lists in one click.
+
+## 2. Quick Start & Polyglot Verification
+
+```bash
