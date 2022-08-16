@@ -5,3 +5,6 @@ services:
       - "4008:4008"
     environment:
       NODE_ENV: production
+      PORT: "4008"
+      HOST: 0.0.0.0
+    restart: unless-stopped
