@@ -7,3 +7,7 @@
 ## ADR-002: Compiled ISO C17 Native FIFO Lot Costing & EOQ Restock Kernel
 - **Context**: Micro-retailers face wholesale cost inflation across restock batches and spoilage on perishables (milk, flour, cooking oil). Calculating exact First-In-First-Out (`FIFO`) Cost of Goods Sold (`COGS`), near-expiry lot exposure, and statistical **Economic Order Quantity (`EOQ`)** + **95%-service-level Safety Stock** across thousands of movements benefits from deterministic 64-bit systems code.
 - **Decision**: Implement `native/fifo_eoq_kernel.c` in strict **ISO C17** (`gcc -O3 -std=c17 -Wall -Wextra -Werror -pedantic`), using `int64_t` integer RWF lot queues and bounded line parsing over `stdin`/`stdout` with zero third-party C dependencies.
+
+## ADR-003: CSV Formula-Injection-Safe One-Click Restock Exporter
+- **Context**: Shopkeepers open exported daily shopping lists in Excel/LibreOffice; attacker-controlled SKU/supplier strings starting with `=`, `+`, `-`, `@`, `\t`, or `\r` could trigger spreadsheet DDE/formula execution.
+- **Decision**: Prefix dangerous leading characters with a single quote (`'`) and apply RFC-4180 double-quote escaping on every CSV cell.
