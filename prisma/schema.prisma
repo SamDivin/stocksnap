@@ -8,3 +8,14 @@ generator client {
 }
 
 model Sku {
+  id                  String          @id
+  skuCode             String          @unique @map("sku_code")
+  name                String
+  unitLabel           String          @map("unit_label")
+  reorderThreshold    BigInt          @map("reorder_threshold")
+  leadTimeDays        Int             @default(2) @map("lead_time_days")
+  orderFixedCostRwf   BigInt          @default(2500) @map("order_fixed_cost_rwf")
+  holdingCostBps      Int             @default(1800) @map("holding_cost_bps")
+  defaultCostRwf      BigInt          @map("default_cost_rwf")
+  sellingPriceRwf     BigInt          @map("selling_price_rwf")
+  supplierName        String          @map("supplier_name")
