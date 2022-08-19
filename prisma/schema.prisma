@@ -30,3 +30,14 @@ model StockMovement {
   id                  String   @id
   skuId               String   @map("sku_id")
   reasonCode          String   @map("reason_code")
+  signedQty           BigInt   @map("signed_qty")
+  unitCostRwf         BigInt   @map("unit_cost_rwf")
+  unitRevenueRwf      BigInt   @default(0) @map("unit_revenue_rwf")
+  expiryDaysRemaining Int      @default(180) @map("expiry_days_remaining")
+  reversesMovementId  String?  @unique @map("reverses_movement_id")
+  notes               String   @default("")
+  createdAt           DateTime @default(now()) @map("created_at")
+  sku                 Sku      @relation(fields: [skuId], references: [id])
+
+  @@map("stock_movements")
+}
