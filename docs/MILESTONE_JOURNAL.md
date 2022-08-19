@@ -19,3 +19,4 @@
 | 111 | 2022-08-15 21:41 | Merge feature branch: implement append-only ledger DDL and index constraints |
 | 116 | 2022-08-17 09:40 | Merge feature branch: wire Express route handlers with correlation IDs |
 | 125 | 2022-08-19 08:56 | Merge feature branch: record architecture trade-offs and failure-mode mitigations |
+| 130 | 2022-08-19 10:44 | Merge feature branch: harden PL/pgSQL immutability trigger error codes |
