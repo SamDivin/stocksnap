@@ -19,3 +19,14 @@ model Sku {
   defaultCostRwf      BigInt          @map("default_cost_rwf")
   sellingPriceRwf     BigInt          @map("selling_price_rwf")
   supplierName        String          @map("supplier_name")
+  onHandUnits         BigInt          @default(0) @map("on_hand_units")
+  updatedAt           DateTime        @default(now()) @map("updated_at")
+  movements           StockMovement[]
+
+  @@map("skus")
+}
+
+model StockMovement {
+  id                  String   @id
+  skuId               String   @map("sku_id")
+  reasonCode          String   @map("reason_code")
