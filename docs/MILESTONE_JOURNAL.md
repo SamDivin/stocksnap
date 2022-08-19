@@ -29,3 +29,7 @@
 | 138 | 2022-08-19 15:48 | Merge feature branch: build responsive component hierarchy and status badges |
 | 139 | 2022-08-19 15:59 | style(a11y): refine 360px mobile grid, focus rings, and contrast ratios |
 | 140 | 2022-08-19 20:07 | fix(a11y): ensure keyboard tab order and ARIA live-region announcements |
+| 141 | 2022-08-19 20:28 | test(unit): add deterministic boundary and invariant unit assertions |
+| 142 | 2022-08-19 20:46 | test(security): attack prototype pollution, XSS vectors, and replay abuse |
+| 143 | 2022-08-19 20:54 | docs(adr): record architecture trade-offs and failure-mode mitigations |
+| 144 | 2022-08-19 21:00 | Merge feature branch: document trust boundaries and payload caps |
