@@ -27,3 +27,4 @@
 | 136 | 2022-08-19 15:42 | fix(validation): strip unknown payload fields and cap JSON body at 16KB |
 | 137 | 2022-08-19 15:44 | feat(i18n): add Kinyarwanda (RW), English (EN), and French (FR) copy |
 | 138 | 2022-08-19 15:48 | Merge feature branch: build responsive component hierarchy and status badges |
+| 139 | 2022-08-19 15:59 | style(a11y): refine 360px mobile grid, focus rings, and contrast ratios |
