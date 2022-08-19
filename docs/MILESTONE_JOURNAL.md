@@ -21,3 +21,4 @@
 | 125 | 2022-08-19 08:56 | Merge feature branch: record architecture trade-offs and failure-mode mitigations |
 | 130 | 2022-08-19 10:44 | Merge feature branch: harden PL/pgSQL immutability trigger error codes |
 | 132 | 2022-08-19 11:08 | refactor(engine): tighten integer overflow and edge-case guards |
+| 133 | 2022-08-19 13:51 | perf(kernel): optimize hot-path memory layout and batch throughput |
