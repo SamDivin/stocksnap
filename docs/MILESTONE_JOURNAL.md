@@ -22,3 +22,8 @@
 | 130 | 2022-08-19 10:44 | Merge feature branch: harden PL/pgSQL immutability trigger error codes |
 | 132 | 2022-08-19 11:08 | refactor(engine): tighten integer overflow and edge-case guards |
 | 133 | 2022-08-19 13:51 | perf(kernel): optimize hot-path memory layout and batch throughput |
+| 134 | 2022-08-19 14:25 | feat(api): wire Express route handlers with correlation IDs |
+| 135 | 2022-08-19 14:36 | feat(idempotency): enforce SHA-256 request hash replay & 422 mismatch check |
+| 136 | 2022-08-19 15:42 | fix(validation): strip unknown payload fields and cap JSON body at 16KB |
+| 137 | 2022-08-19 15:44 | feat(i18n): add Kinyarwanda (RW), English (EN), and French (FR) copy |
+| 138 | 2022-08-19 15:48 | Merge feature branch: build responsive component hierarchy and status badges |
