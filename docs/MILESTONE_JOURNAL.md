@@ -36,3 +36,10 @@
 | 145 | 2022-08-19 21:01 | chore(scaffold): initialize module layout and strict compiler flags |
 | 146 | 2022-08-19 21:18 | feat(schema): define strict Zod validation rules and boundary constraints |
 | 147 | 2022-08-19 21:20 | feat(db): implement append-only ledger DDL and index constraints |
+| 148 | 2022-08-23 19:36 | feat(triggers): harden PL/pgSQL immutability trigger error codes |
+| 149 | 2022-08-23 19:38 | feat(engine): implement deterministic core domain calculation pass |
+| 150 | 2022-08-23 20:47 | refactor(engine): tighten integer overflow and edge-case guards |
+| 151 | 2022-08-24 14:06 | perf(kernel): optimize hot-path memory layout and batch throughput |
+| 152 | 2022-08-24 14:29 | feat(api): wire Express route handlers with correlation IDs |
+| 153 | 2022-08-24 14:44 | feat(idempotency): enforce SHA-256 request hash replay & 422 mismatch check |
+| 154 | 2022-08-24 14:47 | Merge feature branch: strip unknown payload fields and cap JSON body at 16KB |
