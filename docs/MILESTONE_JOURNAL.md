@@ -53,3 +53,4 @@
 | 162 | 2022-08-27 13:40 | docs(threat-model): document trust boundaries and payload caps |
 | 163 | 2022-08-27 15:01 | chore(scaffold): initialize module layout and strict compiler flags |
 | 164 | 2022-08-27 15:26 | feat(schema): define strict Zod validation rules and boundary constraints |
+| 165 | 2022-08-27 15:43 | feat(db): implement append-only ledger DDL and index constraints |
