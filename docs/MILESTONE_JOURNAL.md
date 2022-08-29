@@ -59,3 +59,4 @@
 | 168 | 2022-08-29 15:22 | refactor(engine): tighten integer overflow and edge-case guards |
 | 169 | 2022-08-29 15:26 | perf(kernel): optimize hot-path memory layout and batch throughput |
 | 170 | 2022-08-29 19:52 | feat(api): wire Express route handlers with correlation IDs |
+| 171 | 2022-08-29 21:16 | feat(idempotency): enforce SHA-256 request hash replay & 422 mismatch check |
