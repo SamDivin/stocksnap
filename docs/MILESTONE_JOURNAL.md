@@ -64,3 +64,4 @@
 | 173 | 2022-08-31 08:53 | feat(i18n): add Kinyarwanda (RW), English (EN), and French (FR) copy |
 | 174 | 2022-08-31 09:10 | feat(ui): build responsive component hierarchy and status badges |
 | 175 | 2022-08-31 09:31 | Merge feature branch: refine 360px mobile grid, focus rings, and contrast ratios |
+| 176 | 2022-08-31 09:58 | fix(a11y): ensure keyboard tab order and ARIA live-region announcements |
